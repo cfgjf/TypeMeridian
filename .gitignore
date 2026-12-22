@@ -1,0 +1,31 @@
+# 工作区内的本地工具、包缓存和外部源码
+/.local/
+/external/
+/models/
+
+# 字体、截图、实验输出和索引
+/data/
+/artifacts/
+UserData/
+TypeMeridian-v*.zip
+*.ttf
+*.otf
+*.ttc
+*.otc
+*.woff
+*.woff2
+*.psd
+*.psb
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# 本地构建与编辑器
+**/bin/
+**/obj/
+*_wpftmp.csproj
+.vs/
+*.user
+*.suo
+__pycache__/
+.env

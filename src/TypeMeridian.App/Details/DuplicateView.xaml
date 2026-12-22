@@ -1,0 +1,104 @@
+<UserControl x:Class="TypeMeridian.App.DuplicateView" x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:TypeMeridian.App"
+    Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Padding="16,12" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <Button x:Name="Return" Style="{StaticResource QuietButton}" Content="←  返回" Margin="0,0,16,0"/>
+                <TextBlock Text="重复字体" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,22,0"/>
+                <Button x:Name="Refresh" DockPanel.Dock="Right" Content="重新检查" Margin="18,0,0,0"/>
+                <CheckBox x:Name="Across" DockPanel.Dock="Right" Content="仅跨目录" IsChecked="True" Click="FilterClick"
+                          ToolTip="系统安装、个人安装和各个字体文件夹分别统计" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="Exact" Content="文件相同" Style="{StaticResource QuietButton}" Padding="12,7" Click="FilterClick"/>
+                    <Button x:Name="Similar" Content="同名待核对" Style="{StaticResource QuietButton}" Padding="12,7" Margin="4,0,0,0" Click="FilterClick"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="18,9">
+            <TextBlock x:Name="Note" Style="{StaticResource Caption}" Text="正在检查不同目录中的本地字体…"/>
+        </Border>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="265"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border Background="{DynamicResource CanvasBrush}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="13">
+                        <TextBox x:Name="Query" TextChanged="SearchChanged" Height="34" Padding="10,4" Background="{DynamicResource Paper}"
+                                 AutomationProperties.Name="搜索重复字体"/>
+                        <TextBlock x:Name="Hint" Text="搜索字体或路径" Margin="11,0" Style="{StaticResource Caption}" IsHitTestVisible="False"/>
+                    </Grid>
+                    <ListBox x:Name="Groups" SelectionChanged="GroupChanged" Background="Transparent" Foreground="{DynamicResource Ink}"
+                             BorderThickness="0" Padding="8,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Frame" CornerRadius="7" Padding="11,9" Margin="0,1" Background="Transparent">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Wash}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Tint}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource Jade}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" Text="{Binding Count}" FontSize="12" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" ToolTip="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <TextBlock Margin="0,4,0,0" Text="{Binding Origins}" ToolTip="{Binding Origins}" Style="{StaticResource Caption}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+            <TextBlock x:Name="Empty" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource Muted}" Text="正在检查字体…"/>
+            <ScrollViewer Grid.Column="1" x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="Copies" Margin="22,3">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Line}" Padding="0,17,0,16">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button x:Name="Keep" DockPanel.Dock="Right" Click="KeepClick" Content="保留这份…"
+                                                Visibility="{Binding ShowKeep}" ToolTip="选择要移入回收站或卸载的其他副本" Margin="8,0,0,0"/>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Click="OpenClick" Content="打开目录"
+                                                ToolTip="{Binding Face.Path}" Foreground="{DynamicResource Jade}" Margin="6,0,0,0"/>
+                                        <Border DockPanel.Dock="Left" Background="{DynamicResource Wash}" CornerRadius="5" Padding="8,4" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Origin}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource DeepInk}"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Identity}" ToolTip="{Binding Identity}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                                    <local:FontPreview Face="{Binding Face}" Sample="{Binding Sample}" Height="50" Em="30" Ink="{DynamicResource Ink}" Margin="0,4"/>
+                                    <TextBlock Text="{Binding Metadata}" ToolTip="{Binding Metadata}" Style="{StaticResource Caption}"/>
+                                    <TextBlock Text="{Binding Face.Path}" ToolTip="{Binding Face.Path}" TextWrapping="Wrap" FontSize="12"
+                                               Margin="0,4,0,0" Foreground="{DynamicResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>
