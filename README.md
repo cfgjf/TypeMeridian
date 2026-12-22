@@ -68,3 +68,7 @@ pwsh -NoProfile -File .\tools\build.ps1 -Package
 © 2026 cfgjf。墨衡按 [GNU GPL 第 3 版](LICENSE)（GPL-3.0-only）开源。
 
 第三方组件的许可声明随便携包放在 `Licenses` 目录。墨衡不附带字库，字体的使用与分发以各自授权为准。
+
+---
+
+*本项目由个人不定期维护，更新和回复可能不够及时，敬请谅解。*
